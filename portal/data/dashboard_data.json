@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T05:15:51",
+  "generated_at": "2026-11-30T05:52:17",
   "portals": {
     "PK": {
       "portal": "PK",
@@ -15575,7 +15575,16 @@
               "graduates": 0
             }
           ],
-          "ongoing": [],
+          "ongoing": [
+            {
+              "name": "Pado Power Fellowship Batch 7",
+              "type": "Foundational",
+              "start_date": "2026-11-30",
+              "end_date": "2026-12-04",
+              "applicants": 18,
+              "graduates": 0
+            }
+          ],
           "upcoming": []
         }
       },
@@ -15583,7 +15592,7 @@
         "trainings_by_type": [
           {
             "type": "Foundational",
-            "conducted": 16,
+            "conducted": 17,
             "total_planned": 17
           },
           {
@@ -15639,7 +15648,7 @@
           "2026": [
             {
               "type": "Foundational",
-              "conducted": 6,
+              "conducted": 7,
               "total_planned": 7
             },
             {
@@ -16301,7 +16310,7 @@
           },
           "2026": {
             "planned": 14,
-            "conducted": 7
+            "conducted": 8
           }
         },
         "actual_trainings": [
@@ -16315,7 +16324,7 @@
             "attended": 0,
             "graduates": 0,
             "target": 15,
-            "status": "Upcoming",
+            "status": "Completed",
             "pre_app_link": "",
             "post_app_link": "",
             "app_open_date": "",
@@ -20286,7 +20295,7 @@
               "actual_date": "2026-11-30",
               "actual_end_date": "2026-12-04",
               "actual_participants": 0,
-              "status": "Upcoming"
+              "status": "Completed"
             },
             {
               "plan_title": "Facilitation skill workshop PPF7 - Oct-26",
@@ -33746,8 +33755,8 @@
           },
           "by_age_group": {
             "Unknown": 975,
-            "18-24": 191,
-            "25-34": 479,
+            "18-24": 190,
+            "25-34": 480,
             "45+": 21,
             "<18": 10,
             "35-44": 100
@@ -38785,8 +38794,8 @@
           },
           "by_age_group": {
             "Unknown": 975,
-            "18-24": 191,
-            "25-34": 479,
+            "18-24": 190,
+            "25-34": 480,
             "45+": 21,
             "<18": 10,
             "35-44": 100
