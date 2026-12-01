@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T05:52:17",
+  "generated_at": "2026-12-01T13:56:18",
   "portals": {
     "PK": {
       "portal": "PK",
@@ -5911,7 +5911,7 @@
             "status": "",
             "organised_by": "Phillippines",
             "target": null,
-            "state": "Planned",
+            "state": "Overdue",
             "actuals": []
           },
           {
@@ -6119,7 +6119,7 @@
             "status": "",
             "organised_by": "Phillippines",
             "target": 15,
-            "state": "Planned",
+            "state": "Overdue",
             "actuals": []
           },
           {
@@ -14712,7 +14712,7 @@
               "actual_date": null,
               "actual_end_date": null,
               "actual_participants": null,
-              "status": "Ongoing"
+              "status": "Missed"
             },
             {
               "plan_title": "Kapihan 4 (Knowledge and skill sharing activities for alumni/potential partners) - Nov-26",
@@ -14723,7 +14723,7 @@
               "actual_date": null,
               "actual_end_date": null,
               "actual_participants": null,
-              "status": "Ongoing"
+              "status": "Missed"
             },
             {
               "plan_title": "AktivAsia Tagpuan PH YR 2 - Feb-27",
@@ -20339,7 +20339,7 @@
               "actual_date": null,
               "actual_end_date": null,
               "actual_participants": null,
-              "status": "Ongoing"
+              "status": "Missed"
             },
             {
               "plan_title": "Coalition collaboration training Y2 - KBF - Dec-26",
@@ -20350,7 +20350,7 @@
               "actual_date": null,
               "actual_end_date": null,
               "actual_participants": null,
-              "status": "Upcoming"
+              "status": "Ongoing"
             },
             {
               "plan_title": "Peer Learning Session #4 - Jan-27",
@@ -33755,8 +33755,8 @@
           },
           "by_age_group": {
             "Unknown": 975,
-            "18-24": 190,
-            "25-34": 480,
+            "18-24": 189,
+            "25-34": 481,
             "45+": 21,
             "<18": 10,
             "35-44": 100
@@ -38794,8 +38794,8 @@
           },
           "by_age_group": {
             "Unknown": 975,
-            "18-24": 190,
-            "25-34": 480,
+            "18-24": 189,
+            "25-34": 481,
             "45+": 21,
             "<18": 10,
             "35-44": 100
@@ -40049,7 +40049,7 @@
               "actual_date": null,
               "actual_end_date": null,
               "actual_participants": null,
-              "status": "Ongoing"
+              "status": "Missed"
             },
             {
               "plan_title": "TOT 4",
