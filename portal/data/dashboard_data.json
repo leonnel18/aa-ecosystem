@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T09:35:06",
+  "generated_at": "2026-12-09T09:15:20",
   "portals": {
     "PK": {
       "portal": "PK",
@@ -15584,7 +15584,7 @@
           {
             "type": "Foundational",
             "conducted": 17,
-            "total_planned": 17
+            "total_planned": 18
           },
           {
             "type": "Public Narrative",
@@ -15640,7 +15640,7 @@
             {
               "type": "Foundational",
               "conducted": 7,
-              "total_planned": 7
+              "total_planned": 8
             },
             {
               "type": "Training of Trainers",
@@ -16305,6 +16305,26 @@
           }
         },
         "actual_trainings": [
+          {
+            "id": "773031000016509001",
+            "name": "Coalition Discussion Workshop",
+            "type": "Foundational",
+            "date": "2026-12-17",
+            "end_date": "2026-12-17",
+            "applicants": 0,
+            "attended": 0,
+            "graduates": 0,
+            "target": 60,
+            "status": "Upcoming",
+            "pre_app_link": "",
+            "post_app_link": "",
+            "app_open_date": "",
+            "app_close_date": "",
+            "post_open_date": "",
+            "post_close_date": "",
+            "plan_id": "",
+            "plan_name": ""
+          },
           {
             "id": "773031000012652028",
             "name": "Pado Power Fellowship Batch 7",
@@ -20440,7 +20460,7 @@
         },
         "year_2": {
           "target_activities": 13,
-          "actual_activities": 7,
+          "actual_activities": 8,
           "target_participants": 0,
           "actual_participants": 27,
           "rows": [
@@ -20520,6 +20540,17 @@
               "actual_end_date": "2026-12-04",
               "actual_participants": 16,
               "status": "Completed"
+            },
+            {
+              "plan_title": null,
+              "plan_date": null,
+              "plan_end_date": null,
+              "target_participants": null,
+              "actual_title": "Coalition Discussion Workshop",
+              "actual_date": "2026-12-17",
+              "actual_end_date": "2026-12-17",
+              "actual_participants": 0,
+              "status": "Upcoming"
             },
             {
               "plan_title": "Facilitation skill workshop PPF7 - Oct-26",
