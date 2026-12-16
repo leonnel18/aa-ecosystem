@@ -81,7 +81,7 @@
     .kindtag.other { background:#eef0f4; color:#4b5563; }
     .filterbar .sep { width:1px; height:22px; background:var(--border); margin:0 8px; }
     /* ── Year comparison tab ─────────────────────────────────────────── */
-    .cmp-tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-top:20px; }
+    .cmp-tiles { display:grid; grid-template-columns:repeat(5,1fr); gap:20px; margin-top:20px; }
     .cmp-tile { background:#fff; border:1px solid var(--border); border-radius:18px; padding:22px 22px 16px; box-shadow:var(--shadow); }
     .cmp-tile h3 { font-size:.8rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--text); }
     .cmp-tile .sub { font-size:.8rem; color:var(--text-meta); margin-top:2px; }
@@ -96,7 +96,7 @@
     .cmp-bar { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; margin-top:16px; }
     .cmp-bar .lbl { font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--text-meta); margin-right:4px; }
     .cmp-bar .sep { width:1px; height:22px; background:var(--border); margin:0 8px; }
-    @media (max-width:1100px) { .cmp-tiles { grid-template-columns:repeat(2,1fr); } } @media (max-width:640px) { .cmp-tiles { grid-template-columns:1fr; } }
+    @media (max-width:1200px) { .cmp-tiles { grid-template-columns:repeat(3,1fr); } } @media (max-width:900px) { .cmp-tiles { grid-template-columns:repeat(2,1fr); } } @media (max-width:640px) { .cmp-tiles { grid-template-columns:1fr; } }
     @media (max-width:1100px) { .gauges { grid-template-columns:repeat(2,1fr); } }
     @media (max-width:640px) {
       .gauges { grid-template-columns:1fr; }
@@ -266,15 +266,18 @@
     // participants = everyone who attended (Zoho "Attended Training" or later).
     // stats[code][year] = { trainings, applicants, participants }
     var YEARS = ['2024', '2025', '2026'], YC = { '2024': '#e2bccd', '2025': '#b4577f', '2026': '#821545' };
-    var METRICS = [['trainings', 'Trainings', 'started in the year'], ['applicants', 'Applicants', 'applied to those trainings'], ['participants', 'Participants', 'attended or graduated'], ['rate', 'Attendance rate', 'participants ÷ applicants', true]];
+    var METRICS = [['trainings', 'Trainings', 'started in the year'], ['applicants', 'Applicants', 'applied to those trainings'], ['participants', 'Participants', 'attended or graduated'], ['sessions', 'Practice sessions', 'held in the year'], ['rate', 'Attendance rate', 'participants ÷ applicants', true]];
     var RCOL = { PH: '#821545', PK: '#15803d', KR: '#2563eb', ID: '#ea7a0c', backbone: '#6b7280' };
-    var stats = null;
+    var stats = null, SESSIONS_FROM = '2025';   // practice sessions were first recorded in Zoho in July 2025
     function buildStats(data) {
       stats = {};
       REGIONS.forEach(function (r) {
         stats[r[0]] = {};
-        YEARS.forEach(function (y) { stats[r[0]][y] = { trainings: 0, applicants: 0, participants: 0 }; });
+        YEARS.forEach(function (y) { stats[r[0]][y] = { trainings: 0, applicants: 0, participants: 0, sessions: y < SESSIONS_FROM ? null : 0 }; });
         var p = data.portals[r[0]]; if (!p) return;
+        (((p.report_2_training_plan || {}).practice_sessions || {}).sessions || []).forEach(function (x) {
+          var s = stats[r[0]][(x.date || '').slice(0, 4)]; if (s && s.sessions != null) s.sessions += 1;
+        });
         ((p.report_2_training_plan || {}).actual_trainings || []).forEach(function (t) {
           var y = (t.date || '').slice(0, 4), s = stats[r[0]][y];
           if (!s || EVENT_RE.test(t.name || '')) return;
@@ -287,10 +290,12 @@
       function val(code, y, k) {
         if (k === 'rate') { var a = val(code, y, 'applicants'); return a ? Math.round(100 * val(code, y, 'participants') / a) : null; }
         if (code !== 'all') return stats[code][y][k];
-        return REGIONS.reduce(function (a, r) { return a + stats[r[0]][y][k]; }, 0);
+        var vs = REGIONS.map(function (r) { return stats[r[0]][y][k]; });
+        return vs.every(function (v) { return v == null; }) ? null : vs.reduce(function (a, v) { return a + (v || 0); }, 0);
       }
       function chg(a, b, isPct) {
         if (isPct) { if (a == null || b == null) return '<b>—</b>'; var d = b - a; return '<b class="' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' + (d > 0 ? '+' : '') + d + ' pts</b>'; }
+        if (a == null || b == null) return '<b>—</b>';
         if (!a) return b ? '<b class="up">new</b>' : '<b>—</b>';
         var c = Math.round(100 * (b - a) / a);
         return '<b class="' + (c > 0 ? 'up' : c < 0 ? 'down' : '') + '">' + (c > 0 ? '+' : '') + c + '%</b>';
@@ -331,11 +336,16 @@
       }
       // Bar chart for one count metric: one bar per year, % change vs the year before under each year
       function yearBars(vals) {
-        var W = 300, H = 196, top = 24, bot = 46, max = maxNice(Math.max.apply(null, vals) || 1), bw = 56, gap = (W - bw * 3) / 4;
+        var W = 300, H = 196, top = 24, bot = 46, max = maxNice(Math.max.apply(null, vals.map(function (v) { return v || 0; })) || 1), bw = 56, gap = (W - bw * 3) / 4;
         var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + YEARS.map(function (y, i) { return y + ': ' + vals[i]; }).join(', ') + '">';
         out += '<line x1="0" x2="' + W + '" y1="' + (H - bot) + '" y2="' + (H - bot) + '" stroke="#e5e2d9"/>';
         YEARS.forEach(function (y, i) {
-          var h = (H - top - bot) * vals[i] / max, x = gap + i * (bw + gap), yy = H - bot - h;
+          var h = (H - top - bot) * (vals[i] || 0) / max, x = gap + i * (bw + gap), yy = H - bot - h;
+          if (vals[i] == null) {
+            out += '<text x="' + (x + bw / 2) + '" y="' + (H - bot - 8) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#788099">not tracked</text>' +
+              '<text x="' + (x + bw / 2) + '" y="' + (H - bot + 16) + '" text-anchor="middle" font-size="12" font-weight="600" fill="#788099">' + y + '</text>';
+            return;
+          }
           out += '<rect x="' + x + '" y="' + yy.toFixed(1) + '" width="' + bw + '" height="' + Math.max(h, vals[i] ? 2 : 0).toFixed(1) + '" rx="4" fill="' + YC[y] + '"><title>' + y + ': ' + vals[i] + '</title></rect>';
           out += '<text x="' + (x + bw / 2) + '" y="' + (yy - 6).toFixed(1) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#131625">' + vals[i].toLocaleString() + '</text>';
           out += '<text x="' + (x + bw / 2) + '" y="' + (H - bot + 16) + '" text-anchor="middle" font-size="12" font-weight="600" fill="#788099">' + y + '</text>';
@@ -347,7 +357,7 @@
       // Grouped bars: regions on the x-axis, one bar per year; 2025→2026 change under each region
       function regionBars(k) {
         var groups = REGIONS.map(function (r) { return [r[0], r[1], YEARS.map(function (y) { return stats[r[0]][y][k]; })]; });
-        var W = 900, H = 320, left = 44, top = 24, bot = 54, max = maxNice(Math.max.apply(null, groups.map(function (g) { return Math.max.apply(null, g[2]); })) || 1);
+        var W = 900, H = 320, left = 44, top = 24, bot = 54, max = maxNice(Math.max.apply(null, groups.map(function (g) { return Math.max.apply(null, g[2].map(function (v) { return v || 0; })); })) || 1);
         var gw = (W - left) / groups.length, bw = Math.min(40, (gw - 40) / 3);
         var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(k) + ' by region and year">';
         for (var i = 0; i <= 4; i++) {
@@ -359,6 +369,7 @@
           var x0 = left + gi * gw + (gw - bw * 3 - 8) / 2, dim = region !== 'all' && region !== g[0];
           out += '<g opacity="' + (dim ? .3 : 1) + '">';
           g[2].forEach(function (v, yi) {
+            if (v == null) return;
             var h = (H - top - bot) * v / max, x = x0 + yi * (bw + 4), yy = H - bot - h;
             out += '<rect x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(h, v ? 2 : 0).toFixed(1) + '" rx="3" fill="' + YC[YEARS[yi]] + '"><title>' + esc(g[1]) + ' ' + YEARS[yi] + ': ' + v + '</title></rect>' +
               '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (yy - 5).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#131625">' + v + '</text>';
@@ -460,7 +471,7 @@
       REGIONS.forEach(function (r) { var p = data.portals[r[0]]; if (!p) return;
         ((p.report_2_training_plan || {}).actual_trainings || []).forEach(function (t) { if (YEARS.indexOf((t.date || '').slice(0, 4)) >= 0 && EVENT_RE.test(t.name || '')) ev.push(esc(t.name) + ' (' + fmt(t.date) + ')'); });
       });
-      document.getElementById('cmp-note').innerHTML = 'From Zoho CRM. Trainings are counted in the year they <strong>started</strong>, including other activities (gatherings, skill-shares). <strong>Applicants = everyone who applied</strong>, whatever their stage, so it includes those who later attended or graduated. <strong>Participants = attended or graduated</strong> (stage “Attended Training” or “Graduated or Post Evaluation Completed”). <strong>Attendance rate</strong> = participants ÷ applicants. ' +
+      document.getElementById('cmp-note').innerHTML = 'From Zoho CRM. Trainings are counted in the year they <strong>started</strong>, including other activities (gatherings, skill-shares). <strong>Applicants = everyone who applied</strong>, whatever their stage, so it includes those who later attended or graduated. <strong>Participants = attended or graduated</strong> (stage “Attended Training” or “Graduated or Post Evaluation Completed”). <strong>Attendance rate</strong> = participants ÷ applicants. <strong>Practice sessions</strong> are counted by session date and were first recorded in Zoho in July 2025, so 2024 shows “not tracked”. ' +
         (new Date().toISOString().slice(0, 4) === '2026' ? '2026 is the year so far. ' : '') +
         (ev.length ? 'Events left out (not trainings): ' + ev.join(', ') + '.' : '');
       draw();

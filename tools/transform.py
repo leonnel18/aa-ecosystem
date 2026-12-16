@@ -330,16 +330,24 @@ def build_trainings_by_type_by_year(deals: list, solutions: list, solutions_by_i
 def _build_practice_sessions(forms: list, portal: str) -> dict:
     """Build practice_sessions payload for a portal from Forms records."""
     sessions = []
+    seen = set()
     for form in forms:
         owner = form.get("Owner") or {}
         email = (owner.get("email") or "").lower()
         form_portal = FORM_OWNER_TO_PORTAL.get(email)
         if form_portal != portal:
             continue
+        # Use the actual session date; fall back to when the record was created in Zoho
         created = form.get("Created_Time", "")
-        date_str = created[:10] if created else ""  # YYYY-MM-DD from ISO timestamp
+        date_str = form.get("Session_Start_Date") or (created[:10] if created else "")
+        name = form.get("Name", "")
+        # Same session entered twice (same name and date, ignoring quotes/case) is counted once
+        key = (re.sub(r"[^a-z0-9]+", " ", name.lower()).strip(), date_str)
+        if key in seen:
+            continue
+        seen.add(key)
         sessions.append({
-            "name": form.get("Name", ""),
+            "name": name,
             "date": date_str,
         })
     sessions.sort(key=lambda x: x["date"] or "", reverse=True)

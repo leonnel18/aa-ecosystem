@@ -89,7 +89,7 @@ ACCOUNTS_FIELDS = ",".join([
     "id", "Account_Name",
 ])
 
-FORMS_FIELDS = ",".join(["id", "Name", "Created_Time", "Owner"])
+FORMS_FIELDS = ",".join(["id", "Name", "Created_Time", "Owner", "Session_Start_Date"])
 
 TRAINING_PLANS_FIELDS = ",".join(["id", "Name", "Start_Date", "End_Date", "Organised_By", "Activity_Type", "Status", "Target_Participants", "Training_Title_Actual"])
 
