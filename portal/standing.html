@@ -324,9 +324,55 @@
         });
         return out + '</svg>';
       }
+      function chgSvg(a, b, isPct) {
+        if (a == null || b == null) return null;
+        var d = isPct ? b - a : (a ? Math.round(100 * (b - a) / a) : null); if (d == null) return null;
+        return { t: (d > 0 ? '▲ +' : d < 0 ? '▼ ' : '') + d + (isPct ? ' pts' : '%'), c: d > 0 ? '#166534' : d < 0 ? '#b91c1c' : '#788099' };
+      }
+      // Bar chart for one count metric: one bar per year, % change vs the year before under each year
+      function yearBars(vals) {
+        var W = 300, H = 196, top = 24, bot = 46, max = maxNice(Math.max.apply(null, vals) || 1), bw = 56, gap = (W - bw * 3) / 4;
+        var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + YEARS.map(function (y, i) { return y + ': ' + vals[i]; }).join(', ') + '">';
+        out += '<line x1="0" x2="' + W + '" y1="' + (H - bot) + '" y2="' + (H - bot) + '" stroke="#e5e2d9"/>';
+        YEARS.forEach(function (y, i) {
+          var h = (H - top - bot) * vals[i] / max, x = gap + i * (bw + gap), yy = H - bot - h;
+          out += '<rect x="' + x + '" y="' + yy.toFixed(1) + '" width="' + bw + '" height="' + Math.max(h, vals[i] ? 2 : 0).toFixed(1) + '" rx="4" fill="' + YC[y] + '"><title>' + y + ': ' + vals[i] + '</title></rect>';
+          out += '<text x="' + (x + bw / 2) + '" y="' + (yy - 6).toFixed(1) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#131625">' + vals[i].toLocaleString() + '</text>';
+          out += '<text x="' + (x + bw / 2) + '" y="' + (H - bot + 16) + '" text-anchor="middle" font-size="12" font-weight="600" fill="#788099">' + y + '</text>';
+          var c = i ? chgSvg(vals[i - 1], vals[i]) : null;
+          if (c) out += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" font-weight="800" fill="' + c.c + '">' + c.t + '</text>';
+        });
+        return out + '</svg>';
+      }
+      // Grouped bars: regions on the x-axis, one bar per year; 2025→2026 change under each region
+      function regionBars(k) {
+        var groups = REGIONS.map(function (r) { return [r[0], r[1], YEARS.map(function (y) { return stats[r[0]][y][k]; })]; });
+        var W = 900, H = 320, left = 44, top = 24, bot = 54, max = maxNice(Math.max.apply(null, groups.map(function (g) { return Math.max.apply(null, g[2]); })) || 1);
+        var gw = (W - left) / groups.length, bw = Math.min(40, (gw - 40) / 3);
+        var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(k) + ' by region and year">';
+        for (var i = 0; i <= 4; i++) {
+          var v = max * i / 4, y = H - bot - (H - top - bot) * i / 4;
+          out += '<line x1="' + left + '" x2="' + W + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + (i ? '#efede6' : '#d9d6cc') + '"/>' +
+            '<text x="' + (left - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#788099">' + Math.round(v).toLocaleString() + '</text>';
+        }
+        groups.forEach(function (g, gi) {
+          var x0 = left + gi * gw + (gw - bw * 3 - 8) / 2, dim = region !== 'all' && region !== g[0];
+          out += '<g opacity="' + (dim ? .3 : 1) + '">';
+          g[2].forEach(function (v, yi) {
+            var h = (H - top - bot) * v / max, x = x0 + yi * (bw + 4), yy = H - bot - h;
+            out += '<rect x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(h, v ? 2 : 0).toFixed(1) + '" rx="3" fill="' + YC[YEARS[yi]] + '"><title>' + esc(g[1]) + ' ' + YEARS[yi] + ': ' + v + '</title></rect>' +
+              '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (yy - 5).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#131625">' + v + '</text>';
+          });
+          var cx = left + gi * gw + gw / 2, c = chgSvg(g[2][1], g[2][2]);
+          out += '<text x="' + cx.toFixed(1) + '" y="' + (H - bot + 20) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#131625">' + esc(g[1]) + '</text>';
+          if (c) out += '<text x="' + cx.toFixed(1) + '" y="' + (H - bot + 38) + '" text-anchor="middle" font-size="12" font-weight="800" fill="' + c.c + '">' + c.t + ' vs 2025</text>';
+          out += '</g>';
+        });
+        return out + '</svg>';
+      }
       function tileHtml(m, code, rName) {
         var v = YEARS.map(function (y) { return val(code, y, m[0]); });
-        return '<div class="cmp-tile"><h3>' + esc(m[1]) + '</h3><div class="sub">' + esc(rName) + ' · ' + esc(m[2]) + '</div>' + yearLine(v, m[3]) +
+        return '<div class="cmp-tile"><h3>' + esc(m[1]) + '</h3><div class="sub">' + esc(rName) + ' · ' + esc(m[2]) + '</div>' + (m[3] ? yearLine(v, true) : yearBars(v)) +
           '<div class="cmp-chg"><span>2024→2026 overall ' + chg(v[0], v[2], m[3]) + '</span></div></div>';
       }
 
@@ -374,7 +420,6 @@
       document.getElementById('compare').hidden = false;
 
       buildStats(data);
-      document.getElementById('cmp-legend').innerHTML = '<span>Change in brackets = 2025 → 2026</span>';
 
       function syncCmpUrl() {
         var u = new URL(location.href);
@@ -395,7 +440,10 @@
         document.getElementById('cmp-metric').innerHTML = '<span class="lbl">Show</span>' + METRICS.map(function (m) {
           return '<button type="button" class="fchip' + (m[0] === metric ? ' on' : '') + '" data-metric="' + m[0] + '">' + esc(m[1]) + '</button>';
         }).join('');
-        document.getElementById('cmp-regions').innerHTML = regionLines(metric, METRICS.filter(function (m) { return m[0] === metric; })[0][3]);
+        var isRate = METRICS.filter(function (m) { return m[0] === metric; })[0][3];
+        document.getElementById('cmp-regions').innerHTML = isRate ? regionLines(metric, true) : regionBars(metric);
+        document.getElementById('cmp-legend').innerHTML = isRate ? '<span>Change in brackets = 2025 → 2026</span>' :
+          YEARS.map(function (y) { return '<span><i style="background:' + YC[y] + '"></i>' + y + '</span>'; }).join('');
 
         var head = [['Region']];
         METRICS.forEach(function (m) { YEARS.forEach(function (y) { head.push([m[1] + ' ' + y, 1]); }); });
@@ -430,7 +478,7 @@
       }).join('') + '<a href="?year=compare' + (region !== 'all' ? '&region=' + region : '') + '" data-y="compare" class="' + (YEAR === 'compare' ? 'on' : '') + '">2024–2026</a>';
       if (YEAR === 'compare') { renderCompare(data); return; }
       buildStats(data);
-      document.getElementById('top-legend').innerHTML = '<span>▲▼ = change from the year before · Applicants = everyone who applied, whatever their stage (includes those who later attended or graduated)</span>';
+      document.getElementById('top-legend').innerHTML = '<span><i style="background:#e2bccd"></i>2024</span><span><i style="background:#b4577f"></i>2025</span><span><i style="background:#821545"></i>2026</span><span>▲▼ = change from the year before · Applicants = everyone who applied, whatever their stage (includes those who later attended or graduated)</span>';
       function drawTop() {
         var rName = region === 'all' ? 'All regions' : REGIONS.filter(function (r) { return r[0] === region; })[0][1];
         document.getElementById('cmp-link').href = '?year=compare' + (region !== 'all' ? '&region=' + region : '');
