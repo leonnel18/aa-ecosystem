@@ -534,7 +534,7 @@
       // ── Barometer maths ────────────────────────────────────────────────
       var thisMonth = today.slice(0, 7);
       function health(list, code, k) {
-        var postponedN = list.filter(function (t) { return planState(t) === 'Postponed'; }).length;
+        var postponedL = list.filter(function (t) { return planState(t) === 'Postponed'; }), postponedN = postponedL.length;
         // Cancelled and Postponed plans are left out of the totals (postponed ones are noted under the gauge)
         var live = list.filter(function (t) { var st = planState(t); return st !== 'Cancelled' && st !== 'Postponed'; });
         var due = live.filter(function (t) { var m = (t.start_date || '').slice(0, 7); return m && m <= thisMonth; });
@@ -563,7 +563,7 @@
         var xT = extra.reduce(function (n, a) { return n + a.target; }, 0), xG = extra.reduce(function (n, a) { return n + grads(a); }, 0);
         tgt += xT; gT += xG; yearTgt += xT;
         var cnt = function (st) { return live.filter(function (t) { return planState(t) === st; }).length; };
-        return { overdue: cnt('Overdue'), planned: cnt('Planned'), scheduled: cnt('Scheduled'), postponed: postponedN, due: denom, done: done.length, pct: denom ? Math.round(100 * done.length / denom) : null, gAll: gAll, tgt: tgt, gT: gT, yearTgt: yearTgt, tgtPct: tgt ? Math.round(100 * gT / tgt) : null };
+        return { postponedNames: postponedL.map(function (t) { return t.name; }), overdue: cnt('Overdue'), planned: cnt('Planned'), scheduled: cnt('Scheduled'), postponed: postponedN, due: denom, done: done.length, pct: denom ? Math.round(100 * done.length / denom) : null, gAll: gAll, tgt: tgt, gT: gT, yearTgt: yearTgt, tgtPct: tgt ? Math.round(100 * gT / tgt) : null };
       }
       function verdict(pc) { return pc == null ? ['No plans due', 'grey'] : pc >= 80 ? ['On track', 'green'] : pc >= 50 ? ['At risk', 'amber'] : ['Behind', 'red']; }
       var VCOL = { green: '#86c79a', amber: '#f3d27a', red: '#e8a0a0', grey: '#d1d5db' };
@@ -585,7 +585,7 @@
         if (h.planned) parts.push(h.planned + ' planned');
         if (h.scheduled) parts.push(h.scheduled + ' scheduled');
         var left = h.overdue + h.planned + h.scheduled;
-        var post = h.postponed ? h.postponed + ' postponed (not counted)' : '';
+        var post = h.postponed ? h.postponed + ' postponed (not counted): ' + h.postponedNames.map(esc).join(', ') : '';
         if (!left && !post) return 'All plans delivered';
         var t = left ? left + ' left: ' + parts.join(', ') : '';
         if (post) t += (t ? '<br>' : '') + post;
@@ -612,7 +612,7 @@
           // Regional: same thin "Other" line as the country cards instead of a second gauge
           var voR = verdict(hO.pct);
           return '<div class="gauge overall' + sel + '"' + attrs + '><div>' + gaugeSvg(hT.pct) + '</div><div class="pair" style="grid-template-columns:1fr"><div><h3>' + flag(code) + esc(title) + ' · Trainings</h3>' + pill(hT) + chips(hT) + '<div class="gnote">' + leftNote(hT) + '</div>' + evNote(code) +
-            '<div class="other" style="max-width:420px"><span class="t">Other activities</span><span class="m"><i style="width:' + (hO.pct || 0) + '%;background:' + VCOL[voR[1]] + '"></i></span><span class="x">' + hO.done + '/' + hO.due + '</span></div>' + (hO.postponed ? '<div class="gnote">' + hO.postponed + ' postponed (not counted)</div>' : '') + '<div class="st-note" style="margin-top:6px">Total 2026 target: <strong>' + hT.yearTgt + ' participants</strong>, including trainings still to be delivered</div>' + '</div></div></div>';
+            '<div class="other" style="max-width:420px"><span class="t">Other activities</span><span class="m"><i style="width:' + (hO.pct || 0) + '%;background:' + VCOL[voR[1]] + '"></i></span><span class="x">' + hO.done + '/' + hO.due + '</span></div>' + (hO.postponed ? '<div class="gnote">Other activities: ' + hO.postponed + ' postponed (not counted): ' + hO.postponedNames.map(esc).join(', ') + '</div>' : '') + '<div class="st-note" style="margin-top:6px">Total 2026 target: <strong>' + hT.yearTgt + ' participants</strong>, including trainings still to be delivered</div>' + '</div></div></div>';
         }
         if (cls) {
           return '<div class="gauge overall' + sel + '"' + attrs + '><div>' + gaugeSvg(hT.pct) + '</div><div class="pair"><div><h3>' + (code === 'all' ? '' : flag(code)) + esc(title) + ' · Trainings</h3>' + pill(hT) + chips(hT) + '<div class="gnote">' + leftNote(hT) + '</div>' + evNote(code) + '<div class="st-note" style="margin-top:6px">Total 2026 target: <strong>' + hT.yearTgt + ' participants</strong>, including trainings still to be delivered</div>' + '</div>' +
@@ -620,7 +620,7 @@
         }
         var vo = verdict(hO.pct);
         return '<div class="gauge' + sel + '"' + attrs + '><h3>' + flag(code) + esc(title) + '</h3>' + gaugeSvg(hT.pct) + pill(hT) + chips(hT) + '<div class="gnote">' + leftNote(hT) + '</div>' +
-          '<div class="other"><span class="t">Other</span><span class="m"><i style="width:' + (hO.pct || 0) + '%;background:' + VCOL[vo[1]] + '"></i></span><span class="x">' + hO.done + '/' + hO.due + '</span></div>' + (hO.postponed ? '<div class="gnote" style="margin-top:6px">Other: ' + hO.postponed + ' postponed (not counted)</div>' : '') + '</div>';
+          '<div class="other"><span class="t">Other</span><span class="m"><i style="width:' + (hO.pct || 0) + '%;background:' + VCOL[vo[1]] + '"></i></span><span class="x">' + hO.done + '/' + hO.due + '</span></div>' + (hO.postponed ? '<div class="gnote" style="margin-top:6px">Other activities: ' + hO.postponed + ' postponed (not counted): ' + hO.postponedNames.map(esc).join(', ') + '</div>' : '') + '</div>';
       }
       function planList(code, k) { return plans.filter(function (t) { return (code === 'all' || t.code === code) && t.kind === k; }); }
       // Row 1: all regions · Row 2: Regional · Row 3: the four countries
